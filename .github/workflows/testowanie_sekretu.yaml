@@ -18,3 +18,21 @@ jobs:
 
       - name: Test sekretu środowiska
         run: echo "Sekret środowiska to ${{ secrets.sekret_srodowiska }}"
+
+      - uses: actions/checkout@v7
+
+      - name: Odszyfrowanie pliku
+        env:
+          HASLO_GPG: ${{ secrets.HASLO_GPG1 }}
+        run: |
+          mkdir -p $HOME/secrets
+          gpg --quiet --batch --yes --decrypt --passphrase="$HASLO_GPG" --output $HOME/secrets/sekret.json sekret.json.gpg
+
+      - name: Sprawdzenie pliku odszyfrowanego
+        run: |
+          echo "Klucze w pliku sekret.json:"
+          jq -r 'keys[]' $HOME/secrets/sekret.json
+
+      - name: Usunięcie pliku odszyfrowanego
+        if: always()
+        run: rm -rf $HOME/secrets
